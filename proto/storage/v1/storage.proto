@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+// buf:lint:ignore PACKAGE_SAME_DIRECTORY
+// buf:lint:ignore PACKAGE_SAME_GO_PACKAGE
+package aegis.storage.v1;
+
+option go_package = "github.com/aegis/aegis/pkg/proto/generated/storage/v1;storagev1";
+
+// buf:lint:ignore SERVICE_SUFFIX
+service ShardStore {
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  rpc List(ListRequest) returns (stream ListResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message PutRequest {
+  string shard_id = 1;
+  bytes data = 2;
+  bool verify_checksum = 3;
+}
+
+message PutResponse {
+  bool success = 1;
+  string error = 2;
+  int64 stored_bytes = 3;
+}
+
+message GetRequest {
+  string shard_id = 1;
+  bool verify_checksum = 2;
+}
+
+message GetResponse {
+  bytes data = 1;
+  bool success = 2;
+  string error = 3;
+}
+
+message DeleteRequest {
+  string shard_id = 1;
+}
+
+message DeleteResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message ListRequest {
+  string prefix = 1;
+  int32 limit = 2;
+}
+
+message ListResponse {
+  string shard_id = 1;
+  int64 size = 2;
+  int64 created_at = 3;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool healthy = 1;
+  int64 total_shards = 2;
+  int64 total_bytes = 3;
+}

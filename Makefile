@@ -50,7 +50,7 @@ test-unit: ## Run Go unit tests with the race detector
 test-integration: ## Run integration tests
 	docker compose -f docker-compose.test.yml up -d
 	@sleep 10
-	go test -race -count=1 -tags=integration ./...
+	AEGIS_TEST_S3_ENDPOINT=http://localhost:9000 AEGIS_TEST_S3_BUCKET=aegis-shards AEGIS_TEST_S3_REGION=us-east-1 AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin go test -race -count=1 -tags=integration ./...
 	docker compose -f docker-compose.test.yml down -v
 
 integration-test: ## Run Go tests tagged integration
@@ -66,9 +66,11 @@ generate: ## Generate Go protobuf bindings with Buf
 docker-build: ## Build a Docker image for each component
 	@set -eu; for component in $(COMPONENTS); do \
 		echo "Building image for $$component"; \
+		dockerfile=cmd/$$component/Dockerfile; \
+		if [ "$$component" = "aegis-storage" ]; then dockerfile=deploy/docker/Dockerfile.storage; fi; \
 		docker build \
 			-t $(DOCKER_REGISTRY)/$(DOCKER_ORG)/$$component:$(DOCKER_TAG) \
-			-f cmd/$$component/Dockerfile .; \
+			-f $$dockerfile .; \
 	done
 
 release-dry-run: ## Create a local snapshot release
@@ -101,7 +103,7 @@ run-metadata: build ## Run metadata node locally
 	AEGIS_LISTEN_ADDR=:8080 go run ./cmd/aegis-metadata
 
 run-storage: build ## Run storage node locally
-	AEGIS_LISTEN_ADDR=:8080 go run ./cmd/aegis-storage
+	AEGIS_STORAGE_MTLS=false AEGIS_STORAGE_PATH=./data/storage go run ./cmd/aegis-storage
 
 run-cli: build ## Run CLI locally
 	go run ./cmd/aegis-cli

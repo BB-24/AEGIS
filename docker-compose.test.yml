@@ -65,6 +65,14 @@ services:
       timeout: 5s
       retries: 10
 
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: "mc alias set local http://minio:9000 minioadmin minioadmin && mc mb --ignore-existing local/aegis-shards"
+
   # NATS for messaging
   nats:
     image: nats:2.10-alpine

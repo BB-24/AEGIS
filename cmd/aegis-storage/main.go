@@ -3,11 +3,15 @@ package main
 import (
 	"log"
 
-	"github.com/aegis/aegis/internal/service"
+	"github.com/aegis/aegis/internal/storage"
 )
 
 func main() {
-	if err := service.Run("aegis-storage"); err != nil {
+	config, err := storage.ConfigFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := storage.RunWithSignals(config); err != nil {
 		log.Fatal(err)
 	}
 }
